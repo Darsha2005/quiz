@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #080810;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Noto Sans Tamil', sans-serif;
+  }
+
+  .slideshow {
+    width: 100%;
+    max-width: 900px;
+    position: relative;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+  }
+  .slide.active { display: flex; flex-direction: column; }
+
+  .slide[data-theme="flame"]   { background: linear-gradient(135deg,#1a0533,#6b1a3a,#c94b1e); }
+  .slide[data-theme="ocean"]   { background: linear-gradient(135deg,#020c1f,#0d3b6e,#0a9396); }
+  .slide[data-theme="forest"]  { background: linear-gradient(135deg,#0d1f12,#1a4a2e,#52b788); }
+  .slide[data-theme="gold"]    { background: linear-gradient(135deg,#1a1200,#5c3d00,#c9972c); }
+  .slide[data-theme="royal"]   { background: linear-gradient(135deg,#0d0d2b,#2a1660,#7b2d8b); }
+  .slide[data-theme="dawn"]    { background: linear-gradient(135deg,#1a0a00,#7c2d12,#fb8c00); }
+  .slide[data-theme="ice"]     { background: linear-gradient(135deg,#001a2e,#023e6b,#48cae4); }
+  .slide[data-theme="crimson"] { background: linear-gradient(135deg,#1a0010,#7b0028,#e63950); }
+  .slide[data-theme="sage"]    { background: linear-gradient(135deg,#0a1a10,#1e4a30,#74c69d); }
+  .slide[data-theme="amber"]   { background: linear-gradient(135deg,#130d00,#4a2c0a,#e8a020); }
+  .slide[data-theme="violet"]  { background: linear-gradient(135deg,#0e0020,#3a0060,#9b59b6); }
+  .slide[data-theme="teal"]    { background: linear-gradient(135deg,#001a1a,#005050,#00b4d8); }
+  .slide[data-theme="rose"]    { background: linear-gradient(135deg,#1a0010,#6b0037,#f72585); }
+  .slide[data-theme="bronze"]  { background: linear-gradient(135deg,#120a00,#4a2000,#cd7c2f); }
+  .slide[data-theme="indigo"]  { background: linear-gradient(135deg,#050014,#1a0050,#4361ee); }
+  .slide[data-theme="lime"]    { background: linear-gradient(135deg,#0a1200,#2a4000,#70e000); }
+  .slide[data-theme="cobalt"]  { background: linear-gradient(135deg,#000d1a,#002966,#1a6eff); }
+  .slide[data-theme="ruby"]    { background: linear-gradient(135deg,#1a0000,#660000,#cc2200); }
+  .slide[data-theme="jade"]    { background: linear-gradient(135deg,#001a10,#00502a,#00cc66); }
+  .slide[data-theme="sunset"]  { background: linear-gradient(135deg,#1a0a1a,#6b1a5a,#ff6b9d); }
+  .slide[data-theme="bonus1"]  { background: linear-gradient(135deg,#0d1a2e,#2e4a6e,#48a9c8); }
+  .slide[data-theme="bonus2"]  { background: linear-gradient(135deg,#1a0a00,#5c2000,#e07020); }
+  .slide[data-theme="bonus3"]  { background: linear-gradient(135deg,#14001a,#4a006b,#a020c0); }
+  .slide[data-theme="bonus4"]  { background: linear-gradient(135deg,#001418,#00404a,#00a8b4); }
+  .slide[data-theme="bonus5"]  { background: linear-gradient(135deg,#0a1400,#2a4a00,#78c800); }
+
+  .slide-num {
+    position: absolute;
+    top: 12px; left: 18px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 50px;
+    padding: 3px 13px;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Cinzel Decorative', serif;
+    z-index: 2;
+  }
+
+  .cross-deco {
+    position: absolute;
+    top: 10px; right: 18px;
+    font-size: 1.6rem;
+    opacity: 0.15;
+    color: #fff;
+    z-index: 2;
+  }
+
+  /* QUESTION VIEW */
+  .slide-inner {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 40px 30px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .question-text {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.1rem, 2.6vw, 1.6rem);
+    color: #fff;
+    text-align: center;
+    line-height: 1.5;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    margin-bottom: 32px;
+  }
+
+  .reveal-btn {
+    background: rgba(255,255,255,0.18);
+    border: 2px solid rgba(255,255,255,0.45);
+    color: #fff;
+    padding: 12px 36px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Cinzel Decorative', serif;
+    transition: all 0.3s;
+    backdrop-filter: blur(6px);
+  }
+  .reveal-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+  }
+
+  /* ANSWER PANEL — full slide overlay */
+  .answer-panel {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 30px 20px;
+    animation: revealIn 0.45s cubic-bezier(0.22,1,0.36,1);
+  }
+  .answer-panel.visible { display: flex; }
+
+  @keyframes revealIn {
+    from { opacity:0; transform:scale(0.95); }
+    to   { opacity:1; transform:scale(1); }
+  }
+
+  .answer-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.78);
+    backdrop-filter: blur(14px);
+  }
+
+  .answer-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(0.55rem, 1vw, 0.7rem);
+    letter-spacing: 5px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    position: relative; z-index: 1;
+  }
+
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px 10px;
+    position: relative; z-index: 1;
+    width: 100%;
+    max-width: 820px;
+  }
+
+  .answer-item {
+    background: rgba(255,255,255,0.13);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    color: #ffffff;
+    font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+    font-family: 'Noto Sans Tamil', sans-serif;
+    font-weight: 700;
+    line-height: 1.45;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+    animation: itemPop 0.4s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .answer-item:nth-child(1)  { animation-delay:0.04s }
+  .answer-item:nth-child(2)  { animation-delay:0.08s }
+  .answer-item:nth-child(3)  { animation-delay:0.12s }
+  .answer-item:nth-child(4)  { animation-delay:0.16s }
+  .answer-item:nth-child(5)  { animation-delay:0.20s }
+  .answer-item:nth-child(6)  { animation-delay:0.24s }
+  .answer-item:nth-child(7)  { animation-delay:0.28s }
+  .answer-item:nth-child(8)  { animation-delay:0.32s }
+  .answer-item:nth-child(9)  { animation-delay:0.36s }
+  .answer-item:nth-child(10) { animation-delay:0.40s }
+
+  @keyframes itemPop {
+    from { opacity:0; transform:scale(0.65) translateY(12px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .answer-num {
+    display: block;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.45);
+    font-weight: 400;
+    margin-bottom: 3px;
+    letter-spacing: 1px;
+  }
+
+  .hide-btn {
+    margin-top: 14px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.28);
+    color: rgba(255,255,255,0.55);
+    padding: 6px 22px;
+    border-radius: 50px;
+    font-size: 0.6rem;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+    font-family: 'Cinzel Decorative', serif;
+    transition: all 0.3s;
+  }
+  .hide-btn:hover { color:#fff; border-color:rgba(255,255,255,0.55); }
+
+  /* NAV */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 14px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.85);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:hover { background:rgba(255,255,255,0.2); transform:scale(1.1); }
+  .nav-btn:disabled { opacity:0.2; cursor:not-allowed; transform:none; }
+
+  .slide-counter {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    font-family: 'Cinzel Decorative', serif;
+    min-width: 64px;
+    text-align: center;
+  }
+
+  .dots {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 900px;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .dot.active   { background:rgba(255,255,255,0.8); transform:scale(1.4); }
+  .dot.answered { background:rgba(100,255,160,0.5); }
+</style>
+</head>
+<body>
+
+<div class="slideshow" id="slideshow"></div>
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">‹</button>
+  <span class="slide-counter" id="counter">1 / 25</span>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">›</button>
+</div>
+<div class="dots" id="dots"></div>
+
+<script>
+const slides = [
+  { q:"Name 10 Disciples of Jesus", a:["பேதுரு","அந்திரேயா","யாக்கோபு","யோவான்","பிலிப்பு","பர்த்தலோமு","மத்தேயு","தோமா","யாக்கோபு (அல்பேயு)","சீமோன் செலோத்தே"], theme:"flame", num:1 },
+  { q:"Name 10 Women in the Bible", a:["மரியா","மார்த்தாள்","ரூத்","எஸ்தர்","சாராள்","ரெபெக்காள்","ராகேல்","லேயாள்","அன்னாள்","தெபோராள்"], theme:"ocean", num:2 },
+  { q:"Name 10 Kings in the Bible", a:["சவுல்","தாவீது","சாலொமோன்","ரெகொபெயாம்","எசேக்கியா","யோசியா","ஆகாப்","யோசபாத்","உசியா","மனாசே"], theme:"forest", num:3 },
+  { q:"Name 10 Miracles of Jesus", a:["தண்ணீர் → திராட்சரசம்","5000 பேருக்கு உணவு","தண்ணீரில் நடத்தல்","குருடனை குணமாக்கல்","லாசரு உயிர்ப்பு","குஷ்டரோகி குணம்","புயல் அடக்கல்","பக்கவாதக்காரன் குணம்","இரத்தப்போக்கு ஸ்திரீ","செவிடன் குணம்"], theme:"gold", num:4 },
+  { q:"Name 10 Books of the Bible", a:["ஆதியாகமம்","யாத்திராகமம்","லேவியராகமம்","எண்ணாகமம்","உபாகமம்","யோசுவா","நியாயாதிபதிகள்","ரூத்","1 சாமுவேல்","2 சாமுவேல்"], theme:"royal", num:5 },
+  { q:"Name 10 Prophets", a:["ஏசாயா","எரேமியா","எசேக்கியேல்","தானியேல்","ஓசியா","யோவேல்","ஆமோஸ்","ஒபதியா","யோனா","மீகா"], theme:"dawn", num:6 },
+  { q:"Name 10 Bible Heroes", a:["நோவா","ஆபிரகாம்","மோசே","யோசுவா","தாவீது","தானியேல்","எஸ்தர்","யோசேப்பு","எலியா","பவுல்"], theme:"ice", num:7 },
+  { q:"Name 10 Bible Cities", a:["எருசலேம்","பெத்லகேம்","நாசரேத்","எரிகோ","கப்பர்நகூம்","சமாரியா","தமஸ்கு","நினிவே","எபிரோன்","பெத்தானியா"], theme:"crimson", num:8 },
+  { q:"Name 10 Parables of Jesus", a:["நல்ல சமாரியன்","கெட்டுப்போன மகன்","விதைப்பவன்","காணாமல் போன ஆடு","காணாமல் போன நாணயம்","கடுகு விதை","தாலந்துகள்","பத்து கன்னியர்","செல்வந்த முட்டாள்","பரிசேயன் & ஆயக்காரன்"], theme:"sage", num:9 },
+  { q:"Name 10 Animals in the Bible", a:["சிங்கம்","ஆடு","வெள்ளாடு","ஒட்டகம்","கழுதை","மீன்","புறா","கழுகு","குதிரை","எருது"], theme:"amber", num:10 },
+  { q:"Name 10 Mountains in the Bible", a:["சீனாய்","கர்மேல்","சீயோன்","ஒலிவ மலை","ஆராராத்","நேபோ","எர்மோன்","மோரியா","கெரிசீம்","ஏபால்"], theme:"violet", num:11 },
+  { q:"Name 10 Judges of Israel", a:["ஒத்நியேல்","ஏகூத்","தெபோராள்","கிதியோன்","தோலா","யாயீர்","எப்தா","இப்சான்","ஏலோன்","சிம்சோன்"], theme:"teal", num:12 },
+  { q:"Name 10 Famous Bible Couples", a:["ஆதாம் & ஏவாள்","ஆபிரகாம் & சாராள்","ஈசாக்கு & ரெபெக்காள்","யாக்கோபு & ராகேல்","யாக்கோபு & லேயாள்","போவாஸ் & ரூத்","எல்க்கானா & அன்னாள்","யோசேப்பு & மரியா","ஆகிலா & பிரிஸ்கில்லாள்","அனனியா & சப்பீராள்"], theme:"rose", num:13 },
+  { q:"Name 10 Sons of Jacob", a:["ரூபேன்","சிமியோன்","லேவி","யூதா","தான்","நப்தாலி","காத்","ஆசேர்","இசாக்கார்","செபுலோன்"], theme:"bronze", num:14 },
+  { q:"Name 10 People Healed by Jesus", a:["பர்திமேயு","லாசரு","யாயிரு மகள்","குஷ்டரோகி","பக்கவாதக்காரன்","நூற்றுக்கு அதிபதி வேலையாள்","இரத்தப்போக்கு ஸ்திரீ","செவிடன்","பிறவிக்குருடன்","வாடிய கையுள்ளவன்"], theme:"indigo", num:15 },
+  { q:"Name 10 Fruits in the Bible", a:["திராட்சை","அத்திப்பழம்","மாதுளை","பேரீச்சம்","ஒலிவம்","ஆப்பிள்","பாதாம்","அத்தி","உலர் திராட்சை","மல்பெரி"], theme:"lime", num:16 },
+  { q:"Name 10 Events in Jesus' Life", a:["பிறப்பு","ஞானஸ்நானம்","சோதனை","முதல் அற்புதம்","5000 பேர் உணவு","தண்ணீரில் நடத்தல்","எருசலேம் பிரவேசம்","கடைசி இராப்போஜனம்","சிலுவை மரணம்","உயிர்த்தெழுதல்"], theme:"cobalt", num:17 },
+  { q:"Name 10 Occupations in the Bible", a:["மீனவர்","தச்சன்","மேய்ப்பன்","ஆயக்காரன்","கூடாரம் செய்வோர்","ராஜா","ஆசாரியன்","தீர்க்கதரிசி","படைவீரன்","விவசாயி"], theme:"ruby", num:18 },
+  { q:"Name 10 Men Who Wrote Bible Books", a:["மோசே","தாவீது","சாலொமோன்","ஏசாயா","எரேமியா","எசேக்கியேல்","தானியேல்","மத்தேயு","யோவான்","பவுல்"], theme:"jade", num:19 },
+  { q:"Name 10 People Raised from Dead", a:["லாசரு","யாயிரு மகள்","நாயீன் விதவை மகன்","தபித்தாள்","யூத்திக்கு","இயேசு","எலியா எழுப்பிய சிறுவன்","எலிசா எழுப்பிய சிறுவன்","எலிசா எலும்பு தொட்ட மனிதன்","உயிர்த்தெழுந்த பரிசுத்தவான்கள்"], theme:"sunset", num:20 },
+  { q:'🔥 BONUS: Bible Names Starting with "J"', a:["இயேசு","யோசேப்பு","யாக்கோபு","யோசுவா","யோவான்","யோனா","யோவேல்","எரேமியா","யாயிரு","யூதா"], theme:"bonus1", num:21 },
+  { q:"🔥 BONUS: Name 10 Mothers in the Bible", a:["மரியா","சாராள்","ரெபெக்காள்","ராகேல்","லேயாள்","அன்னாள்","எலிசபெத்","யோகபெத்","பத்சேபாள்","எஸ்தர்"], theme:"bonus2", num:22 },
+  { q:"🔥 BONUS: Name 10 Villains in the Bible", a:["பார்வோன்","கோலியாத்","ஆகாப்","யேசபெல்","யூதாஸ்","ஏரோது","தலீலாள்","காயீன்","அப்சலோம்","ஆமான்"], theme:"bonus3", num:23 },
+  { q:"🔥 BONUS: Name 10 Places Jesus Visited", a:["பெத்லகேம்","நாசரேத்","கானா","கப்பர்நகூம்","சமாரியா","பெத்தானியா","எரிகோ","எருசலேம்","கலிலேயா","ஒலிவ மலை"], theme:"bonus4", num:24 },
+  { q:"🔥 BONUS: Name 10 People Who Saw Risen Jesus", a:["மரியா மக்தலேனா","பேதுரு","யோவான்","தோமா","எம்மாவூர் சீஷர்கள்","மற்ற சீஷர்கள்","500 சகோதரர்கள்","யாக்கோபு","பவுல்","—"], theme:"bonus5", num:25 },
+];
+
+let current = 0;
+const answered = new Set();
+
+function buildSlides() {
+  const ss = document.getElementById('slideshow');
+  const dotsEl = document.getElementById('dots');
+
+  slides.forEach((s, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'slide' + (i === 0 ? ' active' : '');
+    slide.dataset.theme = s.theme;
+
+    const ansItems = s.a.map((item, j) => `
+      <div class="answer-item">
+        <span class="answer-num">${j+1}</span>
+        ${item}
+      </div>`).join('');
+
+    slide.innerHTML = `
+      <div class="cross-deco">✝</div>
+      <div class="slide-num">Q ${s.num} / 25</div>
+      <div class="slide-inner">
+        <div class="question-text">${s.q}</div>
+        <button class="reveal-btn" onclick="reveal(${i})">✦ Reveal Answer ✦</button>
+      </div>
+      <div class="answer-panel" id="ans-${i}">
+        <div class="answer-bg"></div>
+        <div class="answer-title">✦ &nbsp; Answer &nbsp; ✦</div>
+        <div class="answer-grid">${ansItems}</div>
+        <button class="hide-btn" onclick="hideAns(${i})">▲ Hide Answer</button>
+      </div>
+    `;
+    ss.appendChild(slide);
+
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.id = `dot-${i}`;
+    dot.onclick = () => goTo(i);
+    dotsEl.appendChild(dot);
+  });
+
+  updateNav();
+}
+
+function reveal(idx) {
+  document.getElementById(`ans-${idx}`).classList.add('visible');
+  answered.add(idx);
+  document.getElementById(`dot-${idx}`).classList.add('answered');
+}
+function hideAns(idx) {
+  document.getElementById(`ans-${idx}`).classList.remove('visible');
+}
+function changeSlide(dir) { goTo(current + dir); }
+function goTo(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  document.querySelectorAll('.slide')[current].classList.remove('active');
+  document.getElementById(`dot-${current}`).classList.remove('active');
+  current = idx;
+  document.querySelectorAll('.slide')[current].classList.add('active');
+  document.getElementById(`dot-${current}`).classList.add('active');
+  document.getElementById('counter').textContent = `${current+1} / ${slides.length}`;
+  updateNav();
+}
+function updateNav() {
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === slides.length - 1;
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') changeSlide(1);
+  if (e.key === 'ArrowLeft')  changeSlide(-1);
+  if (e.key === ' ') { e.preventDefault(); reveal(current); }
+});
+
+buildSlides();
+</script>
+</body>
+</html>
